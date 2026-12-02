@@ -3,10 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-</head>
-<body>
 <title>Inside the Turbofan</title>
 <meta name="description" content="A cut-open airliner jet engine you can run: move the thrust lever, change altitude and speed, and follow the air through the fan, compressors, combustor and turbines.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Inside the Turbofan">
+<meta property="og:description" content="A cut-open airliner jet engine you can run in your browser: move the thrust lever, change altitude and speed, and follow the air through the fan, compressors, combustor and turbines.">
+<meta property="og:url" content="https://samadel98.github.io/TurboFAN/">
+<meta property="og:image" content="https://samadel98.github.io/TurboFAN/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Cutaway 3D model of an airliner turbofan engine with glowing airflow, titled Inside the Turbofan">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://samadel98.github.io/TurboFAN/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=B612+Mono:wght@400;700&display=swap">
@@ -64,14 +72,14 @@
     --line-strong: rgb(20 40 50 / 0.24);
     --fg: #0d171c;
     --fg-2: #43545c;
-    --fg-3: #647580;
+    --fg-3: #55656e;
     --on: #0d171c;
     --on-fg: #f5f7f8;
-    --cold: #2a78d6;
+    --cold: #1f68c0;
     --hot: #eb6834;
     --lp: #1baf7a;
     --hp: #4a3aa7;
-    --amber: #a86400;
+    --amber: #935700;
     --good: #0f7a35;
     --bad: #b8322f;
     --grid: #e1e7ea;
@@ -92,14 +100,14 @@
   --line-strong: rgb(20 40 50 / 0.24);
   --fg: #0d171c;
   --fg-2: #43545c;
-  --fg-3: #647580;
+  --fg-3: #55656e;
   --on: #0d171c;
   --on-fg: #f5f7f8;
-  --cold: #2a78d6;
+  --cold: #1f68c0;
   --hot: #eb6834;
   --lp: #1baf7a;
   --hp: #4a3aa7;
-  --amber: #a86400;
+  --amber: #935700;
   --good: #0f7a35;
   --bad: #b8322f;
   --grid: #e1e7ea;
@@ -125,6 +133,26 @@ body {
 button, input, output { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--cold); outline-offset: 2px; }
+::selection { background: color-mix(in srgb, var(--cold) 38%, transparent); color: var(--fg); }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* abbreviations explain themselves on hover; the underline is a quiet hint, not a link */
+abbr[title] {
+  text-decoration: underline dotted;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+/* B612 Mono gives "." a whole cell: pull it in so 110.5 does not read 110. 5 */
+.dp { margin-inline: -0.2em; }
+
 kbd {
   font: 700 11px/1 var(--font-mono);
   border: 1px solid var(--line-strong);
@@ -137,7 +165,7 @@ kbd {
   height: 100%;
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(330px, 29vw, 400px);
-  grid-template-rows: minmax(0, 1fr) clamp(260px, 44vh, 430px);
+  grid-template-rows: minmax(0, 1fr) clamp(300px, 47vh, 450px);
   grid-template-areas: "stage stage" "guide pedestal";
 }
 #stage {
@@ -240,7 +268,7 @@ kbd {
   border-radius: 8px;
 }
 .chip dt {
-  font: 400 10px/1.2 var(--font-mono);
+  font: 400 11px/1.2 var(--font-mono);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--fg-3);
@@ -261,7 +289,7 @@ kbd {
 .viewbar {
   position: absolute;
   top: var(--gut);
-  right: var(--gut);
+  right: calc(var(--gut) + 46px); /* the help button sits at the far right */
   z-index: 3;
   display: flex;
   flex-wrap: wrap;
@@ -294,6 +322,10 @@ kbd {
 .seg button[aria-pressed="true"] { background: var(--on); color: var(--on-fg); }
 .seg-wrap { flex-wrap: wrap; }
 .icon-btn {
+  position: absolute;
+  top: var(--gut);
+  right: var(--gut);
+  z-index: 3;
   width: 38px;
   height: 38px;
   border-radius: 10px;
@@ -310,7 +342,10 @@ kbd {
   top: calc(var(--gut) + 48px);
   right: var(--gut);
   z-index: 4;
-  width: min(330px, calc(100% - 2 * var(--gut)));
+  width: min(340px, calc(100% - 2 * var(--gut)));
+  max-height: calc(100% - var(--gut) - 60px);
+  overflow: auto;
+  overscroll-behavior: contain;
   padding: 14px 16px;
   background: var(--glass);
   -webkit-backdrop-filter: blur(16px);
@@ -323,7 +358,21 @@ kbd {
 .keys div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: 13px; }
 .keys dt { font: 400 12px/1.4 var(--font-mono); color: var(--fg-2); }
 .keys dd { margin: 0; }
-.help-note { margin: 0; font-size: 12px; line-height: 1.45; color: var(--fg-2); }
+.help-note { margin: 0 0 14px; font-size: 12.5px; line-height: 1.45; color: var(--fg-2); }
+.gloss { margin-bottom: 0; }
+.gloss div { grid-template-columns: 76px minmax(0, 1fr); }
+.gloss dt { color: var(--fg); font-weight: 700; }
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--fg-2);
+}
+.check input { width: 16px; height: 16px; margin: 0; accent-color: var(--fg); }
 
 .stage-hint {
   position: absolute;
@@ -331,11 +380,27 @@ kbd {
   bottom: 12px;
   z-index: 2;
   margin: 0;
-  font: 400 11px/1.3 var(--font-mono);
-  letter-spacing: 0.06em;
+  font: 400 12px/1.3 var(--font-mono);
+  letter-spacing: 0.04em;
   color: var(--fg-3);
   pointer-events: none;
 }
+.reset-view {
+  position: absolute;
+  left: var(--gut);
+  bottom: 10px;
+  z-index: 3;
+  padding: 6px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg);
+}
+.reset-view:hover { background: var(--raised); }
 .stage-fallback {
   position: absolute;
   inset: 0;
@@ -456,15 +521,48 @@ kbd {
 .ecam-msg.is-amber { color: var(--ecam-amber); }
 
 /* ---------- guided tour ---------- */
+/* the tab bar scrolls sideways when the chapters do not fit; fades and arrows say so */
+.tabbar {
+  position: relative;
+  min-width: 0; /* a grid item: let the tabs scroll instead of widening the column */
+  --fade-l: 0px;
+  --fade-r: 0px;
+  border-bottom: 1px solid var(--line);
+}
+.tabbar.can-prev { --fade-l: 56px; }
+.tabbar.can-next { --fade-r: 56px; }
 .tabs {
+  position: relative;
   display: flex;
   gap: 2px;
   padding: 6px var(--gut) 0;
   overflow-x: auto;
   scrollbar-width: none;
-  border-bottom: 1px solid var(--line);
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
 }
 .tabs::-webkit-scrollbar { display: none; }
+.tab-scroll {
+  position: absolute;
+  top: 50%;
+  z-index: 1;
+  display: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--fg-2);
+}
+.tab-scroll:hover { color: var(--fg); background: var(--raised); }
+.tab-scroll svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.tab-scroll.is-prev { left: 6px; }
+.tab-scroll.is-next { right: 6px; }
+.tabbar.can-prev .tab-scroll.is-prev,
+.tabbar.can-next .tab-scroll.is-next { display: grid; }
 .tab {
   flex: none;
   display: flex;
@@ -501,6 +599,16 @@ kbd {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--fg-3);
+}
+.chapter h2:focus { outline: none; } /* focus lands here after Next / Back; it is not a control */
+.chapter .ch-notice {
+  margin: 0 0 12px;
+  padding: 8px 11px;
+  border: 1px solid color-mix(in srgb, var(--amber) 45%, transparent);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--amber) 9%, transparent);
+  font-size: 13px;
+  color: var(--fg);
 }
 .chapter h2 {
   margin: 5px 0 8px;
@@ -624,24 +732,47 @@ kbd {
 .quiz-q { margin: 0 0 6px; font-weight: 600; font-size: 13.5px; color: var(--fg); }
 .quiz-opts { display: flex; flex-wrap: wrap; gap: 6px; }
 .quiz-opt {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
   border: 1px solid var(--line-strong);
   background: transparent;
   border-radius: 8px;
   padding: 6px 10px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--fg-2);
   text-align: left;
 }
 .quiz-opt:hover { color: var(--fg); background: var(--line); }
-.quiz-opt.is-right { border-color: var(--good); color: var(--fg); box-shadow: inset 3px 0 0 var(--good); }
-.quiz-opt.is-wrong { border-color: var(--bad); color: var(--fg); box-shadow: inset 3px 0 0 var(--bad); }
-.quiz-why { margin-top: 6px; font-size: 12.5px; line-height: 1.5; color: var(--fg-2); }
+.quiz-opt[aria-disabled="true"] { cursor: default; }
+.quiz-opt[aria-disabled="true"]:not(.is-right):not(.is-wrong) { opacity: 0.6; background: transparent; }
+.quiz-opt.is-right { border-color: var(--good); color: var(--fg); background: color-mix(in srgb, var(--good) 12%, transparent); }
+.quiz-opt.is-wrong { border-color: var(--bad); color: var(--fg); background: color-mix(in srgb, var(--bad) 12%, transparent); }
+/* the answer is said in words, not only in colour */
+.quiz-tag { font: 700 10.5px/1.2 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.quiz-tag:empty { display: none; }
+.is-right .quiz-tag { color: var(--good); }
+.is-wrong .quiz-tag { color: var(--bad); }
+.quiz-why { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--fg-2); }
 .quiz-why b { color: var(--fg); }
+.quiz-result {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--raised);
+}
+.quiz-result p { margin: 0 0 6px; font-size: 13.5px; color: var(--fg-2); }
+.quiz-result .quiz-result-score { font-size: 15px; color: var(--fg); }
+.quiz-result-score b { font: 700 22px/1.1 var(--font-display); font-stretch: 110%; }
+.quiz-missed { margin: 0 0 4px; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; color: var(--fg-2); }
+.quiz-result .ch-nav { margin-top: 12px; }
 .link-btn { border: 0; background: none; padding: 0; color: var(--cold); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 
 /* ---------- pedestal ---------- */
 .ped-lever { display: flex; flex-direction: column; }
-.quadrant { display: flex; gap: 8px; height: clamp(186px, 27vh, 290px); }
+.quadrant { display: flex; gap: 8px; height: clamp(170px, 24vh, 280px); }
 .lever {
   position: relative;
   width: 46px;
@@ -693,8 +824,8 @@ kbd {
   border: 0;
   background: none;
   padding: 2px 2px;
-  font: 400 10.5px/1.2 var(--font-mono);
-  letter-spacing: 0.04em;
+  font: 400 11.5px/1.2 var(--font-mono);
+  letter-spacing: 0.03em;
   color: var(--fg-3);
   white-space: nowrap;
 }
@@ -703,6 +834,8 @@ kbd {
 .detents button.is-on { color: var(--fg); font-weight: 700; }
 .detents li.rev button { color: var(--amber); }
 .detents li.rev button.is-on { color: var(--amber); }
+/* in flight the reverse positions are refused: dimmed, and a click explains why */
+.detents button[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; }
 
 .ped-side { min-width: 0; }
 .ped-flight .seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
@@ -717,17 +850,28 @@ kbd {
 .range label { font-size: 13px; color: var(--fg-2); }
 .range output { font: 700 13px/1.4 var(--font-mono); font-variant-numeric: tabular-nums; }
 .range input { grid-column: 1 / -1; width: 100%; margin: 6px 0 0; accent-color: var(--fg); }
-.atmo { margin: 8px 0 0; font: 400 11px/1.4 var(--font-mono); color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.atmo { margin: 8px 0 0; font: 400 12px/1.4 var(--font-mono); color: var(--fg-3); font-variant-numeric: tabular-nums; }
 .model-note {
   grid-column: 1 / -1;
   margin: 4px 0 0;
   padding-top: 10px;
   border-top: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.45;
   color: var(--fg-3);
 }
-.ped-engine { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ped-engine { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.master-name { white-space: nowrap; }
+.lever-caption {
+  max-width: 132px;
+  min-height: 2.7em;
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--fg-2);
+}
+.lever-caption b { margin-right: 2px; font: 700 12px/1.35 var(--font-mono); color: var(--fg); }
+.lever-caption.is-amber, .lever-caption.is-amber b { color: var(--amber); }
 .master {
   display: inline-flex;
   align-items: center;
@@ -754,26 +898,41 @@ kbd {
 .toggle[aria-pressed="true"] { background: var(--on); color: var(--on-fg); border-color: transparent; }
 
 /* ---------- smaller screens ---------- */
+@media (min-width: 761px) {
+  .only-phone { display: none !important; }
+  .strip { display: none; }
+}
 @media (max-width: 1100px) {
   .chapter { grid-template-columns: minmax(0, 1fr); }
   .viewbar { max-width: 60%; }
 }
+/* short laptop screens (1024x768, 1280x720…): give the tour more room and keep the pedestal whole */
+@media (min-width: 761px) and (max-height: 820px) {
+  #app { grid-template-rows: minmax(0, 1fr) clamp(300px, 52vh, 440px); }
+  .quadrant { height: clamp(150px, 22vh, 290px); }
+  #pedestal { gap: 10px 14px; padding-top: 12px; }
+  .model-note { margin-top: 0; padding-top: 8px; }
+  .ecam { width: 208px; padding: 8px 10px 7px; }
+  .ecam-rows dd { font-size: 15px; }
+}
 @media (max-width: 760px) {
+  .only-desk { display: none !important; }
   html, body { height: auto; }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   #app { display: flex; flex-direction: column; height: auto; }
   #stage {
     position: sticky;
     top: env(safe-area-inset-top, 0px);
     z-index: 5;
-    height: 50svh;
-    min-height: 300px;
+    height: 44svh;
+    min-height: 280px;
     border-bottom: 1px solid var(--line);
   }
   #guide { order: 1; border-top: 0; }
   #pedestal { order: 2; border-left: 0; }
   .ecam { order: 3; width: auto; margin: 0; border-radius: 0; box-shadow: none; }
   .chapter { overflow: visible; }
-  .brand { max-width: calc(100% - 2 * var(--gut)); }
+  .brand { max-width: calc(100% - 2 * var(--gut) - 46px); }
   .h1-small { font-size: 12px; }
   .h1-big { font-size: 28px; }
   .eyebrow { display: none; }
@@ -782,14 +941,76 @@ kbd {
   .chip dd { font-size: 13px; }
   .chip-bpr { display: none; }
   .viewbar { top: auto; bottom: 10px; right: var(--gut); left: var(--gut); max-width: none; justify-content: flex-start; }
-  .seg button { padding: 6px 9px; font-size: 12px; }
-  .icon-btn { display: none; }
-  .help { top: auto; bottom: 56px; }
+  .seg button { min-height: 40px; padding: 6px 9px; font-size: 12.5px; }
+  .ped-flight .seg button { min-height: 44px; }
+  .help { top: calc(var(--gut) + 46px); }
+  .stage-hint, .reset-view { bottom: 66px; }
   .ecam-dials, .ecam-rows { max-width: 380px; margin-inline: auto; }
-  .stage-hint { display: none; }
+  /* fingers, not cursors: 44px targets for everything tapped while reading */
+  .tab { padding: 12px 11px 13px; }
+  .btn, .toggle { min-height: 44px; }
+  .mini-btn { min-height: 34px; padding: 6px 10px; }
+  .quiz-opt { min-height: 44px; justify-content: center; }
+  .link-btn { min-height: 32px; }
+  .range input { height: 32px; }
+  .master { min-height: 44px; }
+
+  /* the phone cockpit strip: lever positions and the two needles a pilot watches, always in reach */
+  .strip {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 8;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding: 8px var(--gut) calc(10px + env(safe-area-inset-bottom, 0px));
+    background: var(--ecam-bg);
+    border-top: 1px solid var(--ecam-line);
+    color: var(--ecam-white);
+    font-family: var(--font-mono);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .strip.is-away { transform: translateY(110%); }
+  .strip-read { display: flex; align-items: baseline; gap: 14px; min-width: 0; min-height: 22px; overflow: hidden; font-size: 11px; letter-spacing: 0.06em; white-space: nowrap; }
+  .strip-val b { margin-left: 4px; font-size: 16px; color: var(--ecam-green); font-variant-numeric: tabular-nums; }
+  .strip-val small { margin-left: 2px; font-size: 11px; color: var(--ecam-cyan); }
+  .strip.has-msg .strip-val:nth-child(3), .strip.is-off .strip-val { display: none; }
+  /* the narrowest phones keep the two needles; thrust is already in the header chips */
+  @media (max-width: 359px) { .strip-val:nth-child(3) { display: none; } }
+  .strip-msg { margin-left: auto; color: var(--ecam-green); }
+  .strip-msg.is-amber { color: var(--ecam-amber); }
+  .strip.is-off .strip-msg { margin-left: 0; }
+  .strip-start {
+    margin-left: auto;
+    padding: 5px 12px;
+    border: 1px solid var(--ecam-green);
+    border-radius: 7px;
+    background: transparent;
+    color: var(--ecam-green);
+    font: 700 12px/1 var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+  .strip-btns { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .strip-btns button {
+    min-height: 44px;
+    padding: 0 2px;
+    border: 1px solid var(--ecam-line);
+    border-radius: 8px;
+    background: #0a1216;
+    color: var(--ecam-white);
+    font: 700 12px/1 var(--font-mono);
+    letter-spacing: 0.06em;
+  }
+  .strip-btns button[aria-pressed="true"] { background: var(--ecam-white); border-color: var(--ecam-white); color: var(--ecam-bg); }
+  .strip-btns .is-rev { color: var(--ecam-amber); }
+  .strip-btns .is-rev[aria-pressed="true"] { background: var(--ecam-amber); border-color: var(--ecam-amber); color: var(--ecam-bg); }
+  .strip-btns button[aria-disabled="true"] { opacity: 0.45; }
+  .strip abbr[title] { text-decoration: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pin { transition: none; }
+  .pin, .strip { transition: none; }
 }
 </style>
 <script type="importmap">
@@ -800,6 +1021,8 @@ kbd {
   }
 }
 </script>
+</head>
+<body>
 
 <div id="app">
   <section id="stage" aria-label="3D model of a turbofan engine">
@@ -827,25 +1050,38 @@ kbd {
         <button type="button" id="layer-flow" aria-pressed="true">Airflow</button>
         <button type="button" id="layer-labels" aria-pressed="true">Labels</button>
       </div>
-      <button type="button" class="icon-btn" id="help-btn" aria-label="Controls and shortcuts" aria-expanded="false" aria-controls="help">?</button>
     </div>
+    <button type="button" class="icon-btn" id="help-btn" aria-label="Controls and glossary" aria-expanded="false" aria-controls="help">?</button>
 
-    <div class="help" id="help" hidden>
+    <div class="help" id="help" role="region" aria-label="Controls and glossary" hidden>
       <p class="label">Controls</p>
       <dl class="keys">
-        <div><dt>Drag</dt><dd>Turn the engine</dd></div>
-        <div><dt>Scroll / pinch</dt><dd>Zoom</dd></div>
-        <div><dt>Right-drag</dt><dd>Pan</dd></div>
-        <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Thrust lever</dd></div>
-        <div><dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>Jump to a chapter</dd></div>
-        <div><dt><kbd>V</kbd></dt><dd>Whole, cutaway, exploded</dd></div>
-        <div><dt><kbd>F</kbd> <kbd>L</kbd></dt><dd>Airflow, labels</dd></div>
-        <div><dt><kbd>M</kbd></dt><dd>Start or shut down the engine</dd></div>
+        <div class="only-desk"><dt>Drag</dt><dd>Turn the engine</dd></div>
+        <div class="only-desk"><dt>Scroll / pinch</dt><dd>Zoom</dd></div>
+        <div class="only-desk"><dt>Right-drag</dt><dd>Pan</dd></div>
+        <div class="only-phone"><dt>Swipe sideways</dt><dd>Turn the engine</dd></div>
+        <div class="only-phone"><dt>Pinch</dt><dd>Zoom</dd></div>
+        <div class="only-desk"><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Thrust lever</dd></div>
+        <div class="only-desk"><dt><kbd>0</kbd>–<kbd>9</kbd></dt><dd>Jump to a chapter</dd></div>
+        <div class="only-desk"><dt><kbd>V</kbd></dt><dd>Whole, cutaway, exploded</dd></div>
+        <div class="only-desk"><dt><kbd>F</kbd> <kbd>L</kbd></dt><dd>Airflow, labels</dd></div>
+        <div class="only-desk"><dt><kbd>M</kbd></dt><dd>Start or shut down the engine</dd></div>
       </dl>
-      <p class="help-note">Numbers come from a simplified cycle model of a LEAP-1A-class engine (A320neo family). They follow the right trends but are not manufacturer data.</p>
+      <label class="check only-desk"><input type="checkbox" id="shortcuts" checked> Single-key shortcuts</label>
+      <p class="label">About the numbers</p>
+      <p class="help-note" id="help-model">They come from a simplified cycle model of a LEAP-1A-class engine, the engine on the Airbus A320neo family. They follow the right trends and magnitudes, but they are not manufacturer data.</p>
+      <p class="label">Engine display</p>
+      <dl class="keys gloss">
+        <div><dt>N1</dt><dd>Fan speed, % of its maximum</dd></div>
+        <div><dt>N2</dt><dd>Core speed: the high-pressure spool</dd></div>
+        <div><dt>EGT</dt><dd>Exhaust gas temperature, after the turbines</dd></div>
+        <div><dt>FF</dt><dd>Fuel flow</dd></div>
+        <div><dt>TOGA, CL…</dt><dd>Thrust lever positions. The display’s top line shows the one in force and its N1 limit.</dd></div>
+      </dl>
     </div>
 
-    <p class="stage-hint" id="stage-hint">Drag to turn · scroll to zoom</p>
+    <p class="stage-hint" id="stage-hint"><span class="only-desk">Drag to turn · scroll to zoom</span><span class="only-phone">Swipe sideways to turn · pinch to zoom</span></p>
+    <button type="button" class="reset-view" id="reset-view" hidden>Reset view</button>
     <div class="stage-fallback" id="stage-fallback" hidden>
       <p><strong>The 3D engine could not start here.</strong> It needs WebGL 2 and a connection to cdn.jsdelivr.net. The chapters, instruments and charts still work.</p>
     </div>
@@ -854,27 +1090,31 @@ kbd {
   <aside class="ecam" id="ecam" aria-label="Engine instruments">
     <div class="ecam-head">
       <span class="ecam-eng">ENG</span>
-      <span class="ecam-limit"><span id="ecam-mode">CL</span> <span id="ecam-limit">0.0</span><small>%</small></span>
+      <span class="ecam-limit"><abbr id="ecam-mode" title="Thrust limit in force">CL</abbr> <span id="ecam-limit">0.0</span><small>%</small></span>
     </div>
     <div class="ecam-dials">
       <div class="dial" id="dial-n1">
         <svg viewBox="0 0 120 92" aria-hidden="true"></svg>
-        <p class="dial-name">N1 <small>%</small></p>
+        <p class="dial-name"><abbr title="Fan speed">N1</abbr> <small>%</small></p>
       </div>
       <div class="dial" id="dial-egt">
         <svg viewBox="0 0 120 92" aria-hidden="true"></svg>
-        <p class="dial-name">EGT <small>°C</small></p>
+        <p class="dial-name"><abbr title="Exhaust gas temperature">EGT</abbr> <small>°C</small></p>
       </div>
     </div>
     <dl class="ecam-rows">
-      <div><dt>N2</dt><dd id="ecam-n2">0.0</dd><small>%</small></div>
-      <div><dt>FF</dt><dd id="ecam-ff">0</dd><small>kg/h</small></div>
+      <div><dt><abbr title="Core speed">N2</abbr></dt><dd id="ecam-n2">0.0</dd><small>%</small></div>
+      <div><dt><abbr title="Fuel flow">FF</abbr></dt><dd id="ecam-ff">0</dd><small>kg/h</small></div>
     </dl>
     <p class="ecam-msg" id="ecam-msg" aria-live="polite"></p>
   </aside>
 
   <section id="guide" aria-label="Guided tour">
-    <div class="tabs" id="tabs" role="tablist" aria-label="Chapters"></div>
+    <div class="tabbar" id="tabbar">
+      <div class="tabs" id="tabs" role="tablist" aria-label="Chapters"></div>
+      <button type="button" class="tab-scroll is-prev" data-dir="-1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+      <button type="button" class="tab-scroll is-next" data-dir="1" tabindex="-1" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M6 3.5 10.5 8 6 12.5"/></svg></button>
+    </div>
     <div class="chapter" id="chapter" role="tabpanel" tabindex="0"></div>
   </section>
 
@@ -888,6 +1128,7 @@ kbd {
         </div>
         <ol class="detents" id="detents"></ol>
       </div>
+      <p class="lever-caption" id="lever-caption" aria-hidden="true"></p>
     </div>
     <div class="ped-side">
       <div class="ped-flight">
@@ -910,17 +1151,30 @@ kbd {
         </div>
         <p class="atmo" id="atmo">15 °C · 1,013 hPa</p>
       </div>
-      <div class="ped-engine">
-        <button type="button" class="master" id="master" role="switch" aria-checked="true">
-          <span class="master-name">ENG MASTER</span>
-          <span class="master-pos"><span class="off">OFF</span><span class="on">ON</span></span>
-        </button>
-        <button type="button" class="toggle" id="slowmo" aria-pressed="false">Slow motion</button>
-      </div>
     </div>
-    <p class="model-note">Figures come from a simplified cycle model of a LEAP-1A-class engine (Airbus A320neo family): right trends and magnitudes, not manufacturer data.</p>
+    <div class="ped-engine">
+      <button type="button" class="master" id="master" role="switch" aria-checked="true" aria-label="Engine master">
+        <span class="master-name" aria-hidden="true">ENG MASTER</span>
+        <span class="master-pos" aria-hidden="true"><span class="off">OFF</span><span class="on">ON</span></span>
+      </button>
+      <button type="button" class="toggle" id="slowmo" aria-pressed="false">Slow motion</button>
+    </div>
+    <p class="model-note">A simplified LEAP-1A-class model, not manufacturer data. <button type="button" class="link-btn" id="about-model">About the numbers</button></p>
   </aside>
+
+  <div class="strip" id="strip" role="group" aria-label="Quick thrust controls">
+    <div class="strip-read">
+      <span class="strip-val" aria-hidden="true"><abbr title="Fan speed">N1</abbr> <b id="st-n1">0</b><small>%</small></span>
+      <span class="strip-val" aria-hidden="true"><abbr title="Exhaust gas temperature">EGT</abbr> <b id="st-egt">0</b><small>°C</small></span>
+      <span class="strip-val" aria-hidden="true">Thrust <b id="st-thr">0</b><small>kN</small></span>
+      <span class="strip-msg" id="st-msg" aria-hidden="true"></span>
+      <button type="button" class="strip-start" id="st-start" hidden>Start engine</button>
+    </div>
+    <div class="strip-btns" id="strip-btns"></div>
+  </div>
 </div>
+
+<p id="sr-live" class="sr-only" aria-live="polite"></p>
 
 <script type="module">
 // ---- 00-core.js
@@ -938,17 +1192,33 @@ const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 const FT = 0.3048;
 
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Read live: the setting can change while the page is open (main.js reacts to the change).
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+let reducedMotion = motionQuery.matches;
+// Phone layout: the page scrolls and the stage is sticky (matches the 760px breakpoint in the CSS).
+const phoneQuery = matchMedia('(max-width: 760px)');
 
 const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 const nf1 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const nf2 = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmt0 = (v) => nf0.format(Math.round(v));
-const fmt1 = (v) => nf1.format(v);
-const fmt2 = (v) => nf2.format(v);
+// Round to the shown precision first and drop the sign of zero, so a tiny negative never prints "-0".
+const roundTo = (v, d) => { const k = 10 ** d; return Math.round(v * k) / k || 0; };
+const fmt0 = (v) => nf0.format(roundTo(v, 0));
+const fmt1 = (v) => nf1.format(roundTo(v, 1));
+const fmt2 = (v) => nf2.format(roundTo(v, 2));
 const fmtC = (kelvin) => fmt0(kelvin - 273.15);
 // instrument-style digits: no thousands separator (a monospace comma takes a whole cell)
-const fmtD = (v) => String(Math.round(v));
+const fmtD = (v) => String(Math.round(v) || 0);
+// B612 Mono gives the decimal point a full cell, so "110.5" reads "110. 5". Tighten it.
+const monoHTML = (s) => String(s).replace('.', '<span class="dp">.</span>');
+
+// One polite live region for things a screen reader should hear (chapter changes, quiz results).
+function announce(text) {
+  const n = document.getElementById('sr-live');
+  if (!n) return;
+  n.textContent = '';
+  requestAnimationFrame(() => { n.textContent = text; });
+}
 
 function el(tag, attrs = {}, children = []) {
   const n = document.createElement(tag);
@@ -985,13 +1255,14 @@ function cssVar(name) {
 }
 
 // Thrust lever: -0.5 = max reverse, -0.12 = reverse idle, 0 = idle, 0.6 = climb, 0.8 = FLX/MCT, 1 = TOGA
+// `plain` is the visible caption under the lever, so the cockpit codes explain themselves.
 const DETENTS = [
-  { id: 'toga', label: 'TOGA', v: 1.0, text: 'TOGA, take-off / go-around' },
-  { id: 'flx', label: 'FLX/MCT', v: 0.8, text: 'FLX/MCT, flexible take-off or maximum continuous' },
-  { id: 'cl', label: 'CL', v: 0.6, text: 'CL, climb' },
-  { id: 'idle', label: 'IDLE', v: 0.0, text: 'IDLE' },
-  { id: 'revidle', label: 'REV IDLE', v: -0.12, rev: true, text: 'reverse idle' },
-  { id: 'maxrev', label: 'MAX REV', v: -0.5, rev: true, text: 'maximum reverse' },
+  { id: 'toga', label: 'TOGA', short: 'TOGA', v: 1.0, text: 'TOGA, take-off / go-around', plain: 'take-off / go-around, full thrust' },
+  { id: 'flx', label: 'FLX/MCT', short: 'FLX', v: 0.8, text: 'FLX/MCT, flexible take-off or maximum continuous', plain: 'reduced take-off or max continuous' },
+  { id: 'cl', label: 'CL', short: 'CL', v: 0.6, text: 'CL, climb', plain: 'climb thrust' },
+  { id: 'idle', label: 'IDLE', short: 'IDLE', v: 0.0, text: 'IDLE', plain: 'lowest forward thrust' },
+  { id: 'revidle', label: 'REV IDLE', short: 'REV', v: -0.12, rev: true, text: 'reverse idle', plain: 'reversers open, idle power' },
+  { id: 'maxrev', label: 'MAX REV', short: 'MAX REV', v: -0.5, rev: true, text: 'maximum reverse', plain: 'full reverse thrust, for braking' },
 ];
 const LEVER_MIN = -0.5;
 const LEVER_MAX = 1.0;
@@ -1013,6 +1284,8 @@ const S = {
   flow: true,
   labels: true,
   slowmo: false,
+  shortcuts: true, // single-key shortcuts; the help popover can turn them off (WCAG 2.1.4)
+  revBlockedAt: -1e9, // time of the last attempt to reverse in flight, for the REV INHIBITED message
   chapter: 0,
   cameraBusy: false,
   eng: null, // engine dynamics, see physics
@@ -1459,6 +1732,8 @@ const UI = (() => {
     return g.top + ((LEVER_MAX - v) / (LEVER_MAX - LEVER_MIN)) * g.span;
   };
   const revAllowed = () => S.altFt < 1;
+  const REV_MSG_MS = 2600;
+  const revBlocked = () => performance.now() - S.revBlockedAt < REV_MSG_MS;
 
   function snap(v) {
     // the gap between IDLE and REV IDLE is a gate: the lever sits on one side of it
@@ -1468,11 +1743,24 @@ const UI = (() => {
   }
 
   function setLever(v, { snapIt = true } = {}) {
+    // asking for reverse in the air: the lever stops at IDLE and the display says why
+    if (v < -0.001 && !revAllowed()) S.revBlockedAt = performance.now();
     v = clamp(v, revAllowed() ? LEVER_MIN : 0, LEVER_MAX);
     if (snapIt) v = snap(v);
     S.lever = Math.round(v * 1000) / 1000;
     drawLever();
+    markPreset();
     bus.emit('lever', S.lever);
+  }
+
+  // a detent button: reverse ones are refused in flight instead of being silently disabled
+  function pickDetent(d) {
+    if (d.rev && !revAllowed()) {
+      S.revBlockedAt = performance.now();
+      drawLever();
+      return;
+    }
+    setLever(d.v);
   }
 
   function leverText(v) {
@@ -1484,27 +1772,82 @@ const UI = (() => {
     return `between ${below.label} and ${above.label}`;
   }
 
+  // the visible caption: code plus plain words, e.g. "CL · climb thrust"
+  function leverCaption(v) {
+    if (revBlocked()) return ['REV', 'reverse works on the ground only'];
+    const d = DETENTS.find((x) => Math.abs(x.v - v) < 0.001);
+    if (d) return [d.label, d.plain];
+    if (v < 0) return ['REV', `reverse, ${Math.round((-v - 0.12) / 0.38 * 100)} %`];
+    const above = [...DETENTS].reverse().find((x) => x.v >= v && !x.rev);
+    const below = DETENTS.find((x) => x.v <= v && !x.rev);
+    return [`${below.short}–${above.short}`, 'between two positions'];
+  }
+
+  const caption = $('#lever-caption');
+  let captionKey = '';
   function drawLever() {
     const y = yFor(S.lever) - HANDLE_H / 2;
     handle.style.setProperty('--y', `${y}px`);
     lever.setAttribute('aria-valuenow', String(Math.round(S.lever * 100)));
     lever.setAttribute('aria-valuetext', leverText(S.lever));
+    lever.setAttribute('aria-valuemin', revAllowed() ? '-50' : '0');
+    const [code, words] = leverCaption(S.lever);
+    const key = code + words;
+    if (key !== captionKey) {
+      captionKey = key;
+      caption.replaceChildren(el('b', { text: code }), ' ', words);
+      caption.classList.toggle('is-amber', revBlocked());
+    }
     for (const li of detentList.children) {
       const d = DETENTS.find((x) => x.id === li.dataset.id);
       li.style.top = `${yFor(d.v)}px`;
       const b = li.firstElementChild;
       b.classList.toggle('is-on', Math.abs(S.lever - d.v) < 0.001);
       const off = d.rev && !revAllowed();
-      b.disabled = off;
+      if (off) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
       b.title = off ? 'Reversers only work on the ground' : '';
     }
+    drawStrip();
   }
 
   function buildDetents() {
     for (const d of DETENTS) {
       const b = el('button', { type: 'button', text: d.label, 'aria-label': `Set thrust lever to ${d.text}` });
-      b.addEventListener('click', () => setLever(d.v));
+      b.addEventListener('click', () => pickDetent(d));
       detentList.append(el('li', { 'data-id': d.id, class: d.rev ? 'rev' : '' }, b));
+    }
+  }
+
+  // ---------- phone cockpit strip: the main controls stay in reach while you read ----------
+  const strip = $('#strip');
+  const stripBtns = $('#strip-btns');
+  const STRIP_IDS = ['maxrev', 'idle', 'cl', 'flx', 'toga'];
+  function buildStrip() {
+    for (const id of STRIP_IDS) {
+      const d = DETENTS.find((x) => x.id === id);
+      const b = el('button', {
+        type: 'button', 'data-id': id, class: d.rev ? 'is-rev' : '', 'aria-pressed': 'false',
+        'aria-label': `Set thrust lever to ${d.text}`, text: d.rev ? 'REV' : d.short,
+      });
+      b.addEventListener('click', () => pickDetent(d));
+      stripBtns.append(b);
+    }
+    $('#st-start').addEventListener('click', () => setMaster(true));
+    // the strip stands in for the pedestal: once the real lever or display is on screen it steps aside
+    const seen = new Set();
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); }
+      strip.classList.toggle('is-away', seen.size > 0);
+    }, { threshold: 0.2 });
+    io.observe($('#pedestal'));
+    io.observe($('#ecam'));
+  }
+  function drawStrip() {
+    for (const b of stripBtns.children) {
+      const d = DETENTS.find((x) => x.id === b.dataset.id);
+      const on = d.rev ? S.lever < 0 : Math.abs(S.lever - d.v) < 0.001;
+      b.setAttribute('aria-pressed', String(on));
+      if (d.rev && !revAllowed()) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
     }
   }
 
@@ -1559,10 +1902,11 @@ const UI = (() => {
     markPreset(from);
     bus.emit('flight');
   }
-  function markPreset(from) {
+  // a preset stays lit only while altitude, speed and the lever all still match it
+  function markPreset() {
     for (const b of $$('#presets button')) {
       const p = FLIGHT_PRESETS[b.dataset.preset];
-      const on = from ? b.dataset.preset === from : Math.abs(p.altFt - S.altFt) < 1 && Math.abs(p.mach - S.mach) < 0.005;
+      const on = Math.abs(p.altFt - S.altFt) < 1 && Math.abs(p.mach - S.mach) < 0.005 && Math.abs(p.lever - S.lever) < 0.001;
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     }
   }
@@ -1617,13 +1961,22 @@ const UI = (() => {
     document.addEventListener('pointerdown', (e) => {
       if (!help.hidden && !help.contains(e.target) && e.target !== btn) show(false);
     });
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') show(false); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !help.hidden) { show(false); btn.focus(); }
+    });
+    $('#shortcuts').addEventListener('change', (e) => { S.shortcuts = e.target.checked; });
+    // "About the numbers" under the pedestal opens the same popover, at its explanation
+    $('#about-model').addEventListener('click', () => {
+      show(true);
+      help.scrollTop = 0;
+      $('#help-model').scrollIntoView({ block: 'nearest' });
+    });
   }
 
   // ---------- keyboard shortcuts ----------
   function initKeys() {
     document.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || !S.shortcuts) return;
       const t = e.target;
       if (t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
       const k = e.key.toLowerCase();
@@ -1694,7 +2047,11 @@ const UI = (() => {
     d.needle.setAttribute('x2', x.toFixed(2));
     d.needle.setAttribute('y2', y.toFixed(2));
     paint(d.needle, 'stroke', color);
-    if (d.val.textContent !== text) d.val.textContent = text;
+    if (d.val.dataset.v !== text) {
+      // pull the decimal point and the digit after it in, the way the real display packs them
+      d.val.dataset.v = text;
+      d.val.innerHTML = text.replace(/\.(\d)$/, '<tspan dx="-2.6">.</tspan><tspan dx="-2.6">$1</tspan>');
+    }
     paint(d.val, 'fill', color);
     if (cmdV == null) d.cmd.setAttribute('visibility', 'hidden');
     else {
@@ -1711,13 +2068,19 @@ const UI = (() => {
     atmo: $('#atmo'), altOut: $('#alt-out'), machOut: $('#mach-out'),
   };
   const setText = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+  // monospace numbers with a decimal point: same caching, tightened point
+  const setNum = (n, t) => { if (n.dataset.v !== t) { n.dataset.v = t; n.innerHTML = monoHTML(t); } };
+  const st = { n1: $('#st-n1'), egt: $('#st-egt'), thr: $('#st-thr'), msg: $('#st-msg'), start: $('#st-start') };
+  let revShown = false;
 
   function update(op) {
     const eng = PHY.eng;
     const green = 'var(--ecam-green)', amber = 'var(--ecam-amber)', red = 'var(--ecam-red)';
+    // the REV INHIBITED caption times out on its own
+    if (revShown !== revBlocked()) { revShown = revBlocked(); drawLever(); }
     // chips
     const F = op.F / 1000;
-    setText(ro.thrust, (F < -0.05 ? '−' : '') + fmt1(Math.abs(F)));
+    setNum(ro.thrust, (F < -0.05 ? '−' : '') + fmt1(Math.abs(F)));
     setText(ro.air, fmtD(op.mTot));
     setText(ro.fuel, fmtD(op.fuel * 3600));
     setText(ro.bpr, Number.isInteger(S.bpr) ? String(S.bpr) : fmt1(S.bpr));
@@ -1729,13 +2092,14 @@ const UI = (() => {
     const egtC = eng.egt - 273.15;
     const egtColor = egtC > 1060 ? red : egtC > 1025 ? amber : green;
     setDial(dialEgt, egtC, fmtD(egtC), egtColor, null);
-    setText(ro.n2, fmt1(op.n2 * 100));
+    setNum(ro.n2, fmt1(op.n2 * 100));
     setText(ro.ff, fmtD(op.fuel * 3600));
     setText(ro.mode, lim.mode);
-    setText(ro.limit, fmt1(lim.nc * Math.sqrt(op.fs.Tt0 / 288.15) * 100));
+    setNum(ro.limit, fmt1(lim.nc * Math.sqrt(op.fs.Tt0 / 288.15) * 100));
     // status line
     let msg = '', warn = false;
     if (eng.mode === 'off') { msg = 'ENG MASTER OFF'; warn = true; }
+    else if (revShown) { msg = 'REV INHIBITED · GROUND ONLY'; warn = true; }
     else if (eng.mode === 'starting') {
       msg = { starter: 'STARTER · N2 RISING', ignition: 'IGN A · FUEL ON', 'light-off': 'LIGHT-OFF', 'starter cut-out': 'STARTER CUT-OUT' }[eng.phase] || 'START';
     } else if (eng.mode === 'stopping') { msg = 'FUEL OFF · RUN-DOWN'; warn = true; }
@@ -1747,12 +2111,24 @@ const UI = (() => {
     // flight readouts
     setText(ro.altOut, S.altFt < 1 ? 'Sea level' : `${fmt0(S.altFt)} ft`);
     const kt = (op.fs.V0 / 0.514444);
-    setText(ro.machOut, `Mach ${fmt2(S.mach)}`);
+    setNum(ro.machOut, `Mach ${fmt2(S.mach)}`);
     setText(ro.atmo, `${fmt0(op.fs.T0 - 273.15)} °C · ${fmt0(op.fs.p0 / 100)} hPa · ${fmt0(kt)} kt true airspeed`);
+    // phone strip
+    setNum(st.n1, fmt1(n1));
+    setText(st.egt, fmtD(egtC));
+    setNum(st.thr, (F < -0.05 ? '−' : '') + fmt1(Math.abs(F)));
+    // the run-down lasts a quarter of a minute; the strip offers a restart for all of it
+    const off = eng.mode === 'off' || eng.mode === 'stopping';
+    setText(st.msg, off ? (eng.mode === 'off' ? 'Engine off' : 'Shutting down') : revShown ? 'REV: ground only' : '');
+    st.msg.classList.toggle('is-amber', off || revShown);
+    strip.classList.toggle('has-msg', !off && revShown);
+    if (st.start.hidden !== !off) st.start.hidden = !off;
+    strip.classList.toggle('is-off', off);
   }
 
   function init() {
     initLever();
+    buildStrip();
     initFlight();
     initEngine();
     initView();
@@ -2002,7 +2378,7 @@ const CHAPTERS = [
     body: [
       'The fan and the high-pressure compressor need very different speeds. The big fan must turn slowly enough that its tips stay close to the speed of sound; the small compressor blades must spin fast to do their job.',
       'So there are two spools, one inside the other. The low-pressure spool (fan, booster, LP turbine) turns at about 3,900 rpm at full power. The high-pressure spool (HP compressor, HP turbine) turns at over 16,000 rpm. Nothing connects them except the air.',
-      'Pilots see them as N1 and N2. To start, air from the auxiliary power unit spins the HP spool; fuel and igniters come on at about 20 % N2, and by 50 % the engine runs on its own.',
+      'Pilots see them as N1 and N2. To start, air from the auxiliary power unit spins the HP spool; fuel and igniters come on at about 22 % N2, and by 50 % the engine runs on its own.',
     ],
     facts: [
       ['n1rpm', 'low-pressure spool (N1)'],
@@ -2087,11 +2463,35 @@ const CH = (() => {
     n1: (o) => [fmt1(o.n1 * 100), '%'],
   };
 
+  // The tab bar scrolls sideways when it does not fit. Edge fades and arrow buttons show that it
+  // does, and the active tab is always brought into view.
+  const tabbar = $('#tabbar');
+  function edges() {
+    const max = tabsEl.scrollWidth - tabsEl.clientWidth;
+    tabbar.classList.toggle('can-prev', tabsEl.scrollLeft > 2);
+    tabbar.classList.toggle('can-next', tabsEl.scrollLeft < max - 2);
+  }
+  function revealTab(i) {
+    const t = tabs[i];
+    const pad = 40;
+    const behavior = reducedMotion ? 'auto' : 'smooth';
+    const left = t.offsetLeft - pad, right = t.offsetLeft + t.offsetWidth + pad;
+    if (left < tabsEl.scrollLeft) tabsEl.scrollTo({ left, behavior });
+    else if (right > tabsEl.scrollLeft + tabsEl.clientWidth) tabsEl.scrollTo({ left: right - tabsEl.clientWidth, behavior });
+  }
+  function initTabbar() {
+    tabsEl.addEventListener('scroll', edges, { passive: true });
+    new ResizeObserver(() => { edges(); if (cur >= 0) revealTab(cur); }).observe(tabsEl);
+    for (const b of $$('.tab-scroll', tabbar)) {
+      b.addEventListener('click', () => tabsEl.scrollBy({ left: +b.dataset.dir * tabsEl.clientWidth * 0.7, behavior: reducedMotion ? 'auto' : 'smooth' }));
+    }
+  }
+
   function buildTabs() {
     CHAPTERS.forEach((c, i) => {
       const t = el('button', {
         type: 'button', role: 'tab', class: 'tab', id: `tab-${i}`, 'aria-controls': 'chapter', 'aria-selected': 'false', tabindex: '-1',
-      }, [el('span', { class: 'n', text: String(i) }), c.tab]);
+      }, [el('span', { class: 'n', text: String(i) }), ' ', c.tab]);
       t.addEventListener('click', () => go(i));
       t.addEventListener('keydown', (e) => {
         let j = null;
@@ -2137,9 +2537,27 @@ const CH = (() => {
     return { root, plot, renderTable };
   }
 
-  function go(i, { instant = false } = {}) {
+  // Shown in every other chapter once the bypass slider has moved the engine away from the
+  // LEAP-1A the text describes, with a one-click way back.
+  function bypassNotice(c) {
+    if (S.bpr === 11 || c.fig === 'bypass') return null;
+    const b = Number.isInteger(S.bpr) ? String(S.bpr) : fmt1(S.bpr);
+    const note = el('p', { class: 'ch-notice' }, [
+      `You set a ${b} : 1 bypass ratio in Bypass, so the 3D engine and the numbers differ from the LEAP-1A described here. `,
+      el('button', {
+        type: 'button', class: 'link-btn', text: 'Back to 11 : 1',
+        onclick: () => { S.bpr = 11; bus.emit('bpr', 11); note.remove(); update(S.op); announce('Bypass ratio back to 11 to 1'); },
+      }),
+    ]);
+    return note;
+  }
+
+  // focus: move keyboard focus to the new chapter (Next, Back and quiz links destroy the button
+  // that was pressed, so focus would otherwise fall back to the page)
+  function go(i, { instant = false, focus = false } = {}) {
     i = clamp(i, 0, CHAPTERS.length - 1);
     if (i === cur) return;
+    const first = cur < 0;
     cur = i;
     S.chapter = i;
     const c = CHAPTERS[i];
@@ -2147,18 +2565,21 @@ const CH = (() => {
       t.setAttribute('aria-selected', String(k === i));
       t.tabIndex = k === i ? 0 : -1;
     });
+    revealTab(i);
     panel.setAttribute('aria-labelledby', `tab-${i}`);
     if (fig?.def.unmount) fig.def.unmount(figState);
     const facts = el('ul', { class: 'facts' }, c.facts.map(([key, label]) => el('li', {}, [el('b', { 'data-live': key }), label])));
     const next = CHAPTERS[i + 1];
     const prev = CHAPTERS[i - 1];
     const nav = el('div', { class: 'ch-nav' }, [
-      prev ? el('button', { type: 'button', class: 'btn', text: `← ${prev.tab}`, onclick: () => go(i - 1) }) : null,
-      next ? el('button', { type: 'button', class: 'btn btn-primary', text: `Next: ${next.tab} →`, onclick: () => go(i + 1) }) : null,
+      prev ? el('button', { type: 'button', class: 'btn', text: `← ${prev.tab}`, onclick: () => go(i - 1, { focus: true }) }) : null,
+      next ? el('button', { type: 'button', class: 'btn btn-primary', text: `Next: ${next.tab} →`, onclick: () => go(i + 1, { focus: true }) }) : null,
     ]);
+    const h2 = el('h2', { text: c.title, tabindex: '-1' });
     const text = el('div', { class: 'ch-text' }, [
+      bypassNotice(c),
       el('p', { class: 'kicker', text: c.kicker }),
-      el('h2', { text: c.title }),
+      h2,
       ...c.body.map((p) => el('p', { html: p })),
       nav,
     ]);
@@ -2175,6 +2596,15 @@ const CH = (() => {
     panel.replaceChildren(text, el('div', { class: 'ch-side' }, [figNode, c.facts.length ? facts : null].filter(Boolean)));
     panel.scrollTop = 0;
     if (S.op) update(S.op);
+    if (focus) {
+      h2.focus({ preventScroll: true });
+      // on phones the page itself scrolls: bring the new chapter's start up under the sticky model
+      if (phoneQuery.matches) {
+        const top = $('#guide').getBoundingClientRect().top + scrollY - $('#stage').offsetHeight;
+        if (scrollY > top) window.scrollTo({ top: Math.max(0, top), behavior: reducedMotion ? 'auto' : 'smooth' });
+      }
+    }
+    if (!first) announce(`Chapter ${i}, ${c.tab}: ${c.title}`);
     bus.emit('chapter', { index: i, chapter: c, instant });
   }
 
@@ -2196,6 +2626,7 @@ const CH = (() => {
 
   function init() {
     buildTabs();
+    initTabbar();
     bus.on('goto', (i) => go(i));
     go(0, { instant: true });
   }
@@ -2584,7 +3015,13 @@ const CH = (() => {
           C.T(f.s, xs(s1) + 6, ys(T1 - 273.15), label, { size: 10, base: 'middle' });
         };
         isobar(op.fs.p0, Math.min(900, op.c.T9 + 250), `${fmt0(op.fs.p0 / 100)} hPa (outside)`);
-        isobar(op.c.pt3, 1650, `${fmt1(bar(op.c.pt3))} bar`);
+        // label the compressor-exit isobar low on its left, clear of the burn line that follows it
+        (() => {
+          const T1 = op.c.Tt3 + 0.42 * (op.c.Tt4 - op.c.Tt3);
+          const s1 = CPm * Math.log(T1 / op.fs.T0) - Rg * Math.log(op.c.pt3 / op.fs.p0);
+          isobar(op.c.pt3, 2200, '');
+          C.T(f.s, xs(s1) - 10, ys(T1 - 273.15) - 8, `${fmt1(bar(op.c.pt3))} bar`, { size: 10, anchor: 'end' });
+        })();
         const seg = (pts, color, w = 2) => f.s.append(svg('path', { d: C.line(pts.map((p) => [X(p), Y(p)])), fill: 'none', stroke: color, 'stroke-width': w, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
         const sq = P.squeeze, bg = [sq[sq.length - 1], ...P.bang], bl = [bg[bg.length - 1], ...P.blow], cl = [bl[bl.length - 1], ...P.cool];
         seg(cl, 'var(--fg-3)', 1.5);
@@ -2597,9 +3034,12 @@ const CH = (() => {
         lab(bl[1], 'Blow', 10, 4);
         lab(cl[5], 'cools outside', 0, 16, 'middle');
         const marks = [...sq, ...bg, ...bl].filter((p) => p.id);
+        // stations 5 and 9 sit close together near the bottom: put 9 below-right so they never collide
+        const idPos = { 9: [8, 14, 'start'] };
         for (const p of marks) {
           C.dot(f, X(p), Y(p), hot, 4);
-          C.T(f.s, X(p) - 8, Y(p) - 7, p.id, { anchor: 'end', size: 10.5, fill: ink.fg });
+          const [dx, dy, anchor] = idPos[p.id] || [-8, -7, 'end'];
+          C.T(f.s, X(p) + dx, Y(p) + dy, p.id, { anchor, size: 10.5, fill: ink.fg });
         }
         if (st.hx != null && st.hy != null) {
           let best = null, bd = 1e9;
@@ -2852,6 +3292,8 @@ const CH = (() => {
 
 // ---- 46-quiz.js
 // Chapter 9: six multiple-choice questions with an explanation and a link to the relevant chapter.
+// Each answer is final once given. Answers survive a trip to another chapter and back, and the
+// quiz ends with a result: what you missed, where to read about it, and something to try.
 
 (() => {
   const QUESTIONS = [
@@ -2899,46 +3341,101 @@ const CH = (() => {
     },
   ];
 
+  // kept outside mount() so a "Read: …" detour does not wipe the answers
+  let answers = new Array(QUESTIONS.length).fill(null);
+
+  const readLink = (ch) => el('button', { type: 'button', class: 'link-btn', text: `Read: ${CHAPTERS[ch].tab}`, onclick: () => CH.go(ch, { focus: true }) });
+
   FIGS.quiz = {
     title: 'Quick quiz',
-    sub: 'Your answers stay on this page only',
+    sub: 'One try per question. Your answers stay on this page only.',
     noTable: true,
     mount(host) {
-      const answers = new Array(QUESTIONS.length).fill(null);
-      const score = el('p', { class: 'quiz-score', 'aria-live': 'polite' });
+      const score = el('p', { class: 'quiz-score' });
       const list = el('ol', { class: 'quiz' });
-      const render = () => {
+      const result = el('div', { class: 'quiz-result', hidden: true });
+      const items = [];
+
+      function paint(qi) {
+        const item = QUESTIONS[qi], { opts, fb } = items[qi];
+        const pick = answers[qi];
+        [...opts.children].forEach((n, k) => {
+          const right = pick != null && k === item.a;
+          const wrong = pick != null && k === pick && pick !== item.a;
+          n.classList.toggle('is-right', right);
+          n.classList.toggle('is-wrong', wrong);
+          n.setAttribute('aria-pressed', String(k === pick));
+          if (pick != null) n.setAttribute('aria-disabled', 'true'); else n.removeAttribute('aria-disabled');
+          const tag = right ? (k === pick ? 'your answer, correct' : 'correct answer') : wrong ? 'your answer' : '';
+          n.querySelector('.quiz-tag').textContent = tag;
+        });
+        if (pick == null) { fb.hidden = true; fb.replaceChildren(); return; }
+        const ok = pick === item.a;
+        fb.replaceChildren(el('b', { text: ok ? 'Right. ' : 'Not quite. ' }), item.why + ' ', readLink(item.ch));
+        fb.hidden = false;
+      }
+
+      function tally() {
         const done = answers.filter((a) => a != null).length;
         const right = answers.filter((a, i) => a === QUESTIONS[i].a).length;
-        score.textContent = done ? `${right} of ${done} right${done === QUESTIONS.length ? ' · all answered' : ''}` : `${QUESTIONS.length} questions`;
-      };
+        score.textContent = done ? `${right} of ${done} right` + (done < QUESTIONS.length ? ` · ${QUESTIONS.length - done} to go` : '') : `${QUESTIONS.length} questions`;
+        if (done < QUESTIONS.length) { result.hidden = true; return; }
+        const missed = QUESTIONS.map((q, i) => ({ q, i })).filter(({ q, i }) => answers[i] !== q.a);
+        const all = missed.length === 0;
+        result.replaceChildren(
+          el('p', { class: 'quiz-result-score' }, [el('b', { text: `${right} of ${QUESTIONS.length}` }), all ? ' · every one right' : ' right']),
+          all
+            ? el('p', { text: 'You know how a turbofan works. Now watch one do a whole flight.' })
+            : el('div', {}, [
+              el('p', { text: 'Worth another look:' }),
+              el('ul', { class: 'quiz-missed' }, missed.map(({ q }) => el('li', {}, [q.q + ' ', readLink(q.ch)]))),
+            ]),
+          el('div', { class: 'ch-nav' }, [
+            el('button', { type: 'button', class: 'btn btn-primary', text: 'Fly a take-off', onclick: flyTakeoff }),
+            el('button', { type: 'button', class: 'btn', text: 'Start the quiz over', onclick: restart }),
+          ]),
+        );
+        result.hidden = false;
+      }
+
+      // the send-off: back to the runway, full thrust, and the camera on the whole engine
+      function flyTakeoff() {
+        UI.setMaster(true);
+        UI.setFlight(FLIGHT_PRESETS.takeoff, 'takeoff');
+        UI.setLever(FLIGHT_PRESETS.takeoff.lever);
+        CH.go(0, { focus: true });
+      }
+
+      function restart() {
+        answers = new Array(QUESTIONS.length).fill(null);
+        QUESTIONS.forEach((_, qi) => paint(qi));
+        tally();
+        items[0].opts.firstElementChild.focus();
+        announce('Quiz cleared. Question 1.');
+      }
+
       QUESTIONS.forEach((item, qi) => {
         const fb = el('div', { class: 'quiz-why', hidden: true });
         const opts = el('div', { class: 'quiz-opts', role: 'group', 'aria-label': item.q });
         item.options.forEach((text, oi) => {
-          const b = el('button', { type: 'button', class: 'quiz-opt', text });
+          const b = el('button', { type: 'button', class: 'quiz-opt' }, [el('span', { text }), el('span', { class: 'quiz-tag' })]);
           b.addEventListener('click', () => {
+            if (answers[qi] != null) return; // one try: the answer is already given
             answers[qi] = oi;
-            for (const [k, n] of [...opts.children].entries()) {
-              n.classList.toggle('is-right', k === item.a);
-              n.classList.toggle('is-wrong', k === oi && oi !== item.a);
-              n.setAttribute('aria-pressed', String(k === oi));
-            }
+            paint(qi);
+            tally();
             const ok = oi === item.a;
-            fb.replaceChildren(
-              el('b', { text: ok ? 'Right. ' : 'Not quite. ' }),
-              item.why + ' ',
-              el('button', { type: 'button', class: 'link-btn', text: `Read: ${CHAPTERS[item.ch].tab}`, onclick: () => CH.go(item.ch) }),
-            );
-            fb.hidden = false;
-            render();
+            const done = answers.every((a) => a != null);
+            announce(`${ok ? 'Right.' : 'Not quite.'} ${item.why}${done ? ` Quiz finished: ${score.textContent}.` : ''}`);
           });
           opts.append(b);
         });
+        items.push({ opts, fb });
         list.append(el('li', {}, [el('p', { class: 'quiz-q', text: item.q }), opts, fb]));
       });
-      host.append(score, list);
-      render();
+      host.append(score, list, result);
+      QUESTIONS.forEach((_, qi) => paint(qi));
+      tally();
       return {};
     },
   };
@@ -3137,8 +3634,18 @@ const SCENE = (() => {
     controls.maxDistance = 32;
     controls.maxPolarAngle = Math.PI * 0.6;
     controls.zoomSpeed = 0.8;
-    controls.addEventListener('start', () => { tween = null; S.cameraBusy = true; });
-    controls.addEventListener('end', () => { S.cameraBusy = false; });
+    // 'camera-moved' only when a gesture really turned, zoomed or panned the view: on phones a
+    // vertical swipe starts a gesture that the browser then takes over to scroll the page
+    let moved = false;
+    controls.addEventListener('start', () => { tween = null; S.cameraBusy = true; moved = false; });
+    controls.addEventListener('change', () => { if (S.cameraBusy) moved = true; });
+    controls.addEventListener('end', () => { S.cameraBusy = false; if (moved) bus.emit('camera-moved'); });
+    // On phones the page scrolls under the sticky stage, so vertical swipes must scroll it.
+    // Sideways swipes still turn the engine and a pinch still zooms. (OrbitControls sets
+    // touch-action: none inline, so this has to come after it.)
+    const touch = () => { canvas.style.touchAction = phoneQuery.matches ? 'pan-y' : 'none'; };
+    touch();
+    phoneQuery.addEventListener('change', touch);
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -4049,7 +4556,9 @@ const PINS = (() => {
   function refresh() {
     const ch = CHAPTERS[S.chapter];
     const exploded = S.view === 'exploded';
-    const want = new Set(exploded ? items.filter((it) => it.a.exploded).map((it) => it.id) : ch.pins);
+    // a phone-sized stage has room for four labels before they bury the engine
+    const ids = exploded ? items.filter((it) => it.a.exploded).map((it) => it.id) : ch.pins;
+    const want = new Set(phoneQuery.matches ? ids.slice(0, 4) : ids);
     for (const it of items) {
       it.on = S.labels && want.has(it.id) && !(S.view === 'whole' && it.a.internal);
       it.node.classList.toggle('is-on', it.on);
@@ -4100,6 +4609,7 @@ const PINS = (() => {
     rebuild();
     bus.on('engine-rebuilt', rebuild);
     for (const e of ['chapter', 'view', 'layers']) bus.on(e, refresh);
+    phoneQuery.addEventListener('change', refresh);
     SCENE.onFrame(frame);
   }
 
@@ -4466,21 +4976,32 @@ const FLOW = (() => {
   e.ff = op0.fuel;
   S.op = PHY.step(0, S);
 
-  // people who ask for less motion start in slow motion; the toggle turns it off
-  if (reducedMotion) {
-    S.slowmo = true;
-    $('#slowmo').setAttribute('aria-pressed', 'true');
-  }
+  // people who ask for less motion get slow motion, also if they switch the setting on while the
+  // page is open; the toggle turns it off
+  const slowmo = (on) => { S.slowmo = on; $('#slowmo').setAttribute('aria-pressed', String(on)); };
+  if (reducedMotion) slowmo(true);
+  motionQuery.addEventListener('change', (e) => {
+    reducedMotion = e.matches;
+    if (e.matches) slowmo(true);
+  });
 
   CH.init();
   UI.update(S.op);
   CH.update(S.op);
 
+  // Reset view appears once someone has turned or zoomed the model, in place of the hint
+  const resetBtn = $('#reset-view'), hint = $('#stage-hint');
+  const homeCam = () => (S.view === 'exploded' ? 'exploded' : CHAPTERS[S.chapter].cam);
+  const hideReset = () => { resetBtn.hidden = true; };
+  bus.on('camera-moved', () => { resetBtn.hidden = false; hint.hidden = true; });
+  resetBtn.addEventListener('click', () => { SCENE.flyTo(homeCam()); hideReset(); });
+
   bus.on('chapter', ({ chapter, instant }) => {
+    hideReset();
     if (S.view === 'exploded') return;
     SCENE.flyTo(chapter.cam, { instant });
   });
-  bus.on('view', (v) => SCENE.flyTo(v === 'exploded' ? 'exploded' : CHAPTERS[S.chapter].cam));
+  bus.on('view', () => { hideReset(); SCENE.flyTo(homeCam()); });
 
   let last = performance.now();
   let acc = 0;
@@ -4513,6 +5034,5 @@ const FLOW = (() => {
 })();
 
 </script>
-
 </body>
 </html>
