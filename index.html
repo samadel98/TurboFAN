@@ -383,6 +383,8 @@ kbd {
   font: 400 12px/1.3 var(--font-mono);
   letter-spacing: 0.04em;
   color: var(--fg-3);
+  /* the hint sits over the model; a halo in the page colour keeps it readable across the stand */
+  text-shadow: 0 0 3px var(--bg), 0 0 6px var(--bg);
   pointer-events: none;
 }
 .reset-view {
@@ -4563,15 +4565,32 @@ const PINS = (() => {
       it.on = S.labels && want.has(it.id) && !(S.view === 'whole' && it.a.internal);
       it.node.classList.toggle('is-on', it.on);
     }
-    requestAnimationFrame(() => { for (const it of items) it.w = it.chip.offsetWidth || it.w; });
+    requestAnimationFrame(() => { for (const it of items) it.w = it.chip.offsetWidth || it.w; measureBand(); });
   }
 
   const overlaps = (a, b) => a.x < b.x + b.w + GAP && b.x < a.x + a.w + GAP && a.y < b.y + CHIP_H + GAP && b.y < a.y + CHIP_H + GAP;
+
+  // On a phone the title and chips span the top of the stage and the hint and view switches the
+  // bottom, both drawn above the labels; chips stay in the band between them.
+  const band = { top: 4, bottom: Infinity };
+  function measureBand() {
+    band.top = 4;
+    band.bottom = Infinity;
+    if (!phoneQuery.matches) return;
+    const h = host.getBoundingClientRect();
+    const brand = $('.brand').getBoundingClientRect();
+    band.top = brand.bottom - h.top + 4;
+    for (const n of [$('#stage-hint'), $('#reset-view'), $('.viewbar')]) {
+      const r = n.getBoundingClientRect();
+      if (r.height) band.bottom = Math.min(band.bottom, r.top - h.top - 4);
+    }
+  }
 
   function frame() {
     const cam = SCENE.camera;
     const W = host.clientWidth, H = host.clientHeight;
     if (!W) return;
+    const top = band.top, bottom = Math.min(band.bottom, H - 4);
     const vis = [];
     for (const it of items) {
       if (!it.on) continue;
@@ -4590,10 +4609,14 @@ const PINS = (() => {
       let best = null;
       for (const dy of [0, -26, 26, -52, 52, -78, 78, -104, 104]) {
         const box = { x: left ? p.x - RUN - w : p.x + RUN, y: p.y - CHIP_H / 2 + dy, w };
-        if (box.y < 4 || box.y + CHIP_H > H - 4) continue;
+        if (box.y < top || box.y + CHIP_H > bottom) continue;
         if (!placed.some((b) => overlaps(box, b))) { best = { box, dy }; break; }
       }
-      if (!best) best = { box: { x: left ? p.x - RUN - w : p.x + RUN, y: p.y - CHIP_H / 2, w }, dy: 0 };
+      if (!best) {
+        // no free slot: stay inside the band even if that means touching a neighbour
+        const y = clamp(p.y - CHIP_H / 2, top, Math.max(top, bottom - CHIP_H));
+        best = { box: { x: left ? p.x - RUN - w : p.x + RUN, y, w }, dy: y + CHIP_H / 2 - p.y };
+      }
       placed.push(best.box);
       const { node, chip, lead } = p.it;
       node.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px)`;
@@ -4610,6 +4633,9 @@ const PINS = (() => {
     bus.on('engine-rebuilt', rebuild);
     for (const e of ['chapter', 'view', 'layers']) bus.on(e, refresh);
     phoneQuery.addEventListener('change', refresh);
+    // the hint and Reset view swap places at the bottom; measure again whenever either changes
+    bus.on('camera-moved', () => requestAnimationFrame(measureBand));
+    new ResizeObserver(measureBand).observe(host);
     SCENE.onFrame(frame);
   }
 

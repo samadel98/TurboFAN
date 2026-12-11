@@ -82,11 +82,11 @@ The chapters follow the air from the intake to the exhaust, using the old mechan
 
 ## Controls
 
-<img src="docs/mobile.webp" alt="The page on a phone: the engine model on top with the view switches under it, then the chapter tabs and the Overview text" width="240" align="right">
+<img src="docs/mobile.webp" alt="The page on a phone: the engine model on top with four labelled parts and the view switches under it, then the chapter tabs and the Overview text, with a bar along the bottom showing N1, EGT and thrust above the REV, IDLE, CL, FLX and TOGA lever buttons" width="240" align="right">
 
 | Mouse or touch | Does |
 |---|---|
-| Drag | Turn the engine |
+| Drag (swipe sideways on a phone) | Turn the engine |
 | Scroll / pinch | Zoom |
 | Right-drag | Pan |
 
@@ -99,7 +99,7 @@ The chapters follow the air from the intake to the exhaust, using the old mechan
 | <kbd>F</kbd> / <kbd>L</kbd> | Airflow / labels on or off |
 | <kbd>M</kbd> | Start or shut down the engine |
 
-On a phone the page stacks: the model first, then the tour, then the lever and flight controls, then the engine display.
+On a phone the page stacks: the model first, then the tour, then the lever and flight controls, then the engine display. A bar along the bottom keeps the lever positions and the N1, EGT and thrust readouts in reach while you read, and steps aside once the full controls scroll into view.
 
 <br clear="right">
 
